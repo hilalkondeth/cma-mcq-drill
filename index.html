@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2c4d93">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MCQ Drill">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>CMA Final MCQ Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and quick
+   IDEA the marked booklets themselves: booklet blue cover band, answers struck with a yellow highlighter, an OMR answer sheet
+   PICTURE the question card, large, with bubble options; the answer sheet fills in subject by subject
+   COLOUR white ground, booklet blue #2c4d93, highlighter yellow, one red for misses
+   TYPE Oswald (condensed, like the cover lettering) + Lexend
+   LAYOUT blue band with title and three figures; card left 3/5, scope, subjects and sheet right; phone: band, card, controls, stats */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1422);--ink:light-dark(#151b2c,#e8ecf5);--mut:light-dark(#5d6680,#9aa4bd);
+--line:light-dark(#dfe3ec,#27304a);--panel:light-dark(#f4f6fa,#151d31);
+--blue:light-dark(#2c4d93,#7d9ef0);--band:#2c4d93;--hl:light-dark(#f4d86c,#e2c24f);--hlink:#1d1a0c;
+--bad:light-dark(#cf3328,#ff7468);--badbg:light-dark(#fdebea,#3a1d22);--ex:light-dark(#eef3fd,#17213a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;padding-block:max(26px,calc(env(safe-area-inset-top,0px) + 14px)) 22px}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+main.wrap{padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
+.tip{background:var(--hl);color:var(--hlink);font-size:14px}
+.tip .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px}
+.tip button{all:unset;cursor:pointer;font-weight:600;min-width:44px;min-height:44px;display:grid;place-items:center}
+.tip .btn{all:revert;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--hlink);color:var(--hl);font:inherit;font-weight:600;cursor:pointer}
+@media(hover:none){.keys{display:none}}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0}
+header p{margin:6px 0 0;color:#d6e0f7;font-size:15px;max-width:52ch}
+.figs{display:flex;gap:clamp(18px,3vw,40px);flex-wrap:wrap}
+.fg b{display:block;font:500 clamp(28px,4vw,40px)/1 Oswald,sans-serif;white-space:nowrap}
+.fg span{font-size:13px;color:#d6e0f7}
+main.wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;padding-block:28px 40px}
+.card{border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);background:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-bottom:12px}
+.chip{background:var(--blue);color:light-dark(#fff,#0e1422);border-radius:6px;padding:1px 8px;font-weight:600}
+.case{margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.case summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;color:var(--blue);min-height:44px;display:flex;align-items:center}
+.case div{padding:0 14px 12px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+.stem{font-size:clamp(18px,2.2vw,21px);line-height:1.45;font-weight:500;margin:0 0 20px;overflow-wrap:anywhere;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:12px;text-align:left;width:100%;min-height:52px;padding:8px 14px 8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;position:relative;overflow:hidden}
+.opt:hover:not([disabled]){border-color:var(--blue)}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible,.cell:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt .bub{width:32px;height:32px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;font-weight:600;color:var(--blue);background:var(--bg);position:relative;z-index:1}
+.opt .tx{position:relative;z-index:1;overflow-wrap:anywhere}
+.opt[disabled]{cursor:default}
+.opt::before{content:"";position:absolute;inset:0;background:var(--hl);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.opt.right{border-color:var(--hl);color:var(--hlink)}
+.opt.right::before{transform:scaleX(1)}
+.opt.right .bub{background:var(--hlink);color:var(--hl);border-color:var(--hlink)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.wrong .tx{text-decoration:line-through;text-decoration-color:var(--bad)}
+.opt.dim{opacity:.55}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;min-height:48px}
+.verdict{font-weight:600}
+.verdict.ok{color:var(--blue)}.verdict.no{color:var(--bad)}
+.expl{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--ex);border-left:4px solid var(--blue);white-space:pre-line;overflow-wrap:anywhere;font-size:15px}
+.expl b{display:block;color:var(--blue);margin-bottom:4px;font-size:14px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.btn{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:light-dark(#fff,#0e1422);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.keys{font-size:13px;color:var(--mut);margin-top:14px}
+.empty{display:block;padding:30px 0;text-align:center;color:var(--mut);font-weight:400}
+aside{display:grid;gap:22px;align-content:start}
+h2{font:600 20px/1.2 Oswald,sans-serif;margin:0 0 10px;letter-spacing:.01em}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;width:100%}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-bottom:12px;font-size:14px}
+.sec .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec .pc{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+.bar{grid-column:1/-1;display:flex;height:10px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--blue)}.bar .w{background:var(--bad)}
+.sheet details{border-top:1px solid var(--line)}
+.sheet summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center;font-size:14px;font-weight:500}
+.sheet summary span{color:var(--mut);font-weight:400;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:3px;padding-bottom:12px}
+.cell{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:transparent;padding:0;cursor:pointer}
+.cell.c{background:var(--blue);border-color:var(--blue)}
+.cell.w{background:var(--bad);border-color:var(--bad)}
+.cell.cur{box-shadow:0 0 0 2px var(--hl)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.legend .c{background:var(--blue);border-color:var(--blue)}.legend .w{background:var(--bad);border-color:var(--bad)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.hist li{display:grid;grid-template-columns:18px auto minmax(0,1fr);gap:8px;align-items:baseline}
+.hist em{font-style:normal;color:var(--mut);font-size:13px}
+.hist button{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist button:hover{text-decoration:underline}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.small{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+@media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){header .wrap{padding-block:20px 18px}.fg b{font-size:26px}.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.opt::before{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>CMA Final MCQ Drill</h1><p id="sub">Marked MCQs from six booklets across five papers, mixed and asked at random.</p></div>
+  <div class="figs">
+    <div class="fg"><b id="fDone">0</b><span>Questions answered</span></div>
+    <div class="fg"><b id="fAcc">–</b><span>Correct on last try</span></div>
+    <div class="fg"><b id="fStreak">0</b><span>Current streak</span></div>
+  </div>
+</div></header>
+<div class="tip" id="tip" hidden><div class="wrap"><span id="tipText"></span><span style="display:flex;gap:6px;align-items:center"><button class="btn" id="installBtn" type="button" hidden>Install</button><button type="button" id="tipX" aria-label="Dismiss">✕</button></span></div></div>
+<main class="wrap">
+  <section>
+    <div class="card" id="card" aria-live="polite">
+      <div class="meta" id="meta"></div>
+      <div id="caseBox"></div>
+      <p class="stem" id="stem"><span class="empty" id="loading">Loading questions…</span></p>
+      <div class="opts" id="opts"></div>
+      <div id="explBox"></div>
+      <div class="foot">
+        <span class="verdict" id="verdict"></span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost" id="skip" type="button">Skip</button>
+          <button class="btn" id="next" type="button">Next question</button>
+        </div>
+      </div>
+      <div class="note" id="note"></div>
+    </div>
+    <p class="keys">Keys: A–E or 1–5 to answer, Enter for next, S to skip.</p>
+  </section>
+  <aside>
+    <div>
+      <h2>What to ask</h2>
+      <div class="ctl">
+        <label class="f" style="grid-column:1/-1">Document<select id="doc"><option value="all">All documents, mixed</option></select></label>
+        <label class="f">Subject or topic<select id="scope"><option value="all">All subjects, mixed</option></select></label>
+        <label class="f">Questions<select id="mode">
+          <option value="all">New first, mistakes revisited</option>
+          <option value="new">Not answered yet</option>
+          <option value="miss">My mistakes</option>
+        </select></label>
+      </div>
+      <p class="small" id="poolInfo" style="margin:8px 0 0"></p>
+    </div>
+    <div>
+      <h2>By subject</h2>
+      <div id="secs"></div>
+    </div>
+    <div>
+      <h2>Answer sheet</h2>
+      <div class="sheet" id="sheet"></div>
+      <div class="legend"><span><i></i>Not answered</span><span><i class="c"></i>Right last time</span><span><i class="w"></i>Wrong last time</span></div>
+    </div>
+    <div>
+      <h2>Recent answers</h2>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <div class="row">
+      <span class="small" id="sync">Progress is saved on this device.</span>
+      <button class="btn ghost" id="reset" type="button">Reset progress</button>
+      <div class="confirm" id="confirm"><span class="small">Clear all your answers?</span><button class="btn" id="yes" type="button">Clear</button><button class="btn ghost" id="no" type="button">Keep</button></div>
+    </div>
+  </aside>
+</main>
+<script>
+{
+let Q=[], SUBJ=[], SHORT={}, TOP=[], IDX={};
+const L='abcde';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={p:{},h:[],streak:0};
+let cur=-1, answered=false, deck=[], docRef=null, saveT=null, saving=false, dirty=false, ready=false;
+const LS='cmad-mcq-v1';
+// progress from the first version used question numbers 0-399 for CMAD; they become cmad-N
+function migrate(o){
+  const p={};for(const k in (o.p||{}))p[/^\d+$/.test(k)?'cmad-'+k:k]=o.p[k];
+  const h=(o.h||[]).map(x=>[typeof x[0]==='number'?'cmad-'+x[0]:x[0],x[1],x[2],x[3]]);
+  return {p,h,streak:o.streak||0};
+}
+try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.p)S=migrate(v)}catch(e){}
+
+let DOCS=[];
+const val=()=>$('scope').value;
+const inDoc=q=>{const d=$('doc').value;return d==='all'||q.d.includes(d)};
+const inScope=i=>{const v=val(),q=Q[i];if(!inDoc(q))return false;return v==='all'||(v[0]==='s'&&q.si==+v.slice(1))||(v[0]==='t'&&q.ti==+v.slice(1))};
+const fits=i=>{if(!inScope(i))return false;const m=$('mode').value,r=S.p[Q[i].id];return m==='all'||(m==='new'&&!r)||(m==='miss'&&r&&r[2]===0)};
+const pool=()=>{const a=[];for(let i=0;i<Q.length;i++)if(fits(i))a.push(i);return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// questions shown this visit, so a skipped or just-missed one doesn't come straight back
+const recent=[];const RECENT=40;
+const MISTAKE_CHANCE=0.2;
+function draw(){
+  const P=pool();if(!P.length)return -1;
+  const rs=new Set(recent);
+  let C=P.filter(i=>!rs.has(i));
+  if(!C.length)C=P.length>1?P.filter(i=>i!==cur):P;
+  if($('mode').value!=='all')return pick(C);
+  const rec=i=>S.p[Q[i].id];
+  const unseen=C.filter(i=>!rec(i));
+  const wrong=C.filter(i=>{const r=rec(i);return r&&r[2]===0});
+  // answered questions wait until every question in this selection has been answered;
+  // ones answered wrongly come back now and then before that
+  if(wrong.length&&(!unseen.length||Math.random()<MISTAKE_CHANCE))return pick(wrong);
+  if(unseen.length)return pick(unseen);
+  let min=Infinity;for(const i of C)min=Math.min(min,rec(i)[0]);
+  return pick(C.filter(i=>rec(i)[0]===min));
+}
+function fillScope(){
+  const keep=$('scope').value;
+  const has=new Set(),hasT=new Set();Q.forEach(q=>{if(inDoc(q)){has.add(q.si);if(q.ti>=0)hasT.add(q.ti)}});
+  const subj=SUBJ.map((s,si)=>[s,si]).filter(x=>has.has(x[1]));
+  $('scope').innerHTML='<option value="all">'+(subj.length>1?'All subjects, mixed':'All topics')+'</option>'+subj.map(([s,si])=>{const tops=TOP.map((t,ti)=>[t,ti]).filter(x=>x[0][0]===si&&hasT.has(x[1]));return '<optgroup label="'+esc(s)+'">'+(subj.length>1?'<option value="s'+si+'">All of '+esc(SHORT[s])+'</option>':'')+tops.map(([t,ti])=>'<option value="t'+ti+'">'+esc(t[1])+'</option>').join('')+'</optgroup>'}).join('');
+  if([...$('scope').options].some(o=>o.value===keep))$('scope').value=keep;
+}
+function show(i){
+  cur=i;answered=false;
+  if(i>=0){const k=recent.indexOf(i);if(k>=0)recent.splice(k,1);recent.push(i);if(recent.length>RECENT)recent.shift()}
+  $('verdict').textContent='';$('note').textContent='';$('explBox').innerHTML='';$('caseBox').innerHTML='';
+  if(i<0){
+    const m=$('mode').value;$('meta').innerHTML='';
+    $('stem').innerHTML='<span class="empty">'+(m==='miss'?'No mistakes left in this scope. Well done.':m==='new'?'You have answered every question in this scope.':'No questions in this scope.')+'</span>';
+    $('opts').innerHTML='';$('next').textContent='Try again';$('skip').hidden=true;renderSide();return;
+  }
+  const q=Q[i],r=S.p[q.id];
+  $('skip').hidden=false;$('next').textContent='Next question';
+  $('meta').innerHTML='<span class="chip">'+esc(SHORT[q.s])+'</span>'+(q.t?'<span>'+esc(q.t)+'</span>':'')+(q.src?'<span>'+esc(q.src)+'</span>':'')+(r?'<span>Tried '+r[0]+'×, right '+r[1]+'×</span>':'<span>New</span>');
+  if(q.c)$('caseBox').innerHTML='<details class="case" open><summary>Case study</summary><div>'+esc(q.c)+'</div></details>';
+  $('stem').textContent=q.q;
+  $('opts').innerHTML=q.o.map((o,k)=>'<button class="opt" type="button" data-k="'+k+'"><span class="bub">'+L[k].toUpperCase()+'</span><span class="tx">'+esc(o)+'</span></button>').join('');
+  renderSide();
+}
+function answer(k){
+  if(answered||cur<0||k>=Q[cur].o.length)return;answered=true;
+  const q=Q[cur],ok=k===q.a;
+  const r=S.p[q.id]||[0,0,0];r[0]++;if(ok)r[1]++;r[2]=ok?1:0;S.p[q.id]=r;
+  S.streak=ok?(S.streak||0)+1:0;
+  S.h.unshift([q.id,k,ok?1:0,Date.now()]);S.h=S.h.slice(0,30);
+  document.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===q.a)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim')});
+  $('verdict').className='verdict '+(ok?'ok':'no');
+  $('verdict').textContent=ok?'Correct':'Answer: '+L[q.a].toUpperCase()+'. '+q.o[q.a];
+  if(q.e)$('explBox').innerHTML='<div class="expl"><b>Explanation</b>'+esc(q.e)+'</div>';
+  if(q.n)$('note').textContent=q.n;
+  $('skip').hidden=true;$('next').focus({preventScroll:true});
+  save();renderSide();
+}
+let openSubj=new Set();
+function renderSide(){
+  if(!ready)return;
+  let done=0,right=0;for(const q of Q){const r=S.p[q.id];if(r){done++;if(r[2])right++}}
+  $('fDone').textContent=done+'/'+Q.length;
+  $('fAcc').textContent=done?Math.round(right/done*100)+'%':'–';
+  $('fStreak').textContent=S.streak||0;
+  {const P=pool();const un=P.filter(i=>!S.p[Q[i].id]).length;const m=$('mode').value;
+   $('poolInfo').textContent=P.length+' questions match'+(m==='all'?', '+un+' not answered yet. You won’t get an answered question again until these are done; wrong ones come back sooner.':'.');}
+  const per=SUBJ.map(()=>({n:0,c:0,w:0}));
+  Q.forEach(q=>{const t=per[q.si];t.n++;const r=S.p[q.id];if(r){r[2]?t.c++:t.w++}});
+  $('secs').innerHTML=SUBJ.map((s,si)=>{const t=per[si];
+    const pct=t.c+t.w?Math.round(t.c/(t.c+t.w)*100)+'% right':'not started';
+    return '<div class="sec"><span class="nm" title="'+esc(s)+'">'+esc(s)+'</span><span class="pc">'+(t.c+t.w)+'/'+t.n+', '+pct+'</span><div class="bar"><i class="c" style="width:'+(t.c/t.n*100)+'%"></i><i class="w" style="width:'+(t.w/t.n*100)+'%"></i></div></div>'}).join('');
+  if(cur>=0)openSubj.add(Q[cur].si);
+  $('sheet').innerHTML=SUBJ.map((s,si)=>{const t=per[si];
+    return '<details data-s="'+si+'"'+(openSubj.has(si)?' open':'')+'><summary>'+esc(s)+'<span>'+(t.c+t.w)+' of '+t.n+'</span></summary>'+(openSubj.has(si)?'<div class="cells">'+Q.map((q,i)=>{if(q.si!==si)return'';const r=S.p[q.id];return '<button class="cell'+(r?(r[2]?' c':' w'):'')+(i===cur?' cur':'')+'" type="button" data-i="'+i+'" aria-label="'+esc(SHORT[q.s])+' '+esc(q.ref||'')+'" title="'+esc((q.t?q.t+', ':'')+(q.ref||''))+'"></button>'}).join('')+'</div>':'')+'</details>'}).join('');
+  $('hist').innerHTML=S.h.length?S.h.slice(0,10).map(h=>{const i=IDX[h[0]];if(i==null)return'';return '<li><span class="dot" style="background:var('+(h[2]?'--blue':'--bad')+')"></span><em>'+esc(SHORT[Q[i].s])+'</em><button type="button" data-i="'+i+'">'+esc(Q[i].q)+'</button></li>'}).join(''):'<li class="small">Nothing yet. Answer the question on the left to start.</li>';
+}
+// persistence
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  dirty=true;clearTimeout(saveT);saveT=setTimeout(push,800);
+}
+async function push(){
+  if(!docRef||saving||!dirty)return;saving=true;dirty=false;
+  try{await docRef.set({p:JSON.stringify(S.p),h:JSON.stringify(S.h),streak:S.streak||0,t:Date.now()});$('sync').textContent='Progress saved to your Claude account.'}
+  catch(e){$('sync').textContent='Could not save online; kept in this browser.'}
+  saving=false;if(dirty)push();
+}
+function merge(raw){
+  const o=migrate({p:JSON.parse(raw.p||'{}'),h:JSON.parse(raw.h||'[]'),streak:raw.streak});
+  for(const k in o.p){const a=S.p[k];if(!a||o.p[k][0]>a[0])S.p[k]=o.p[k]}
+  const seen=new Set();S.h=[...o.h,...S.h].sort((a,b)=>b[3]-a[3]).filter(x=>{const key=x[0]+'-'+x[3];if(seen.has(key))return false;seen.add(key);return true}).slice(0,30);
+  if(o.h[0]&&S.h[0]&&S.h[0][3]===o.h[0][3])S.streak=o.streak;
+}
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    docRef=db.doc('data/users/'+id+'/progress');
+    const snap=await Promise.race([docRef.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+    const o=snap&&(typeof snap.data==='function'?snap.data():snap);
+    if(o&&o.p){merge(o);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+    $('sync').textContent='Progress saved to your Claude account.';
+    dirty=true;push();renderSide();
+  }catch(e){$('sync').textContent='Progress saved in this browser.'}
+}
+window.claude?.hot?.snapshot?.(()=>S);
+async function load(){
+  try{
+    const res=await fetch('questions.json');
+    if(!res.ok)throw new Error(res.status);
+    let txt='';
+    if(res.body&&res.body.getReader){
+      const rd=res.body.getReader(),dec=new TextDecoder();let got=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});$('loading').textContent='Loading questions… '+Math.round(got/1024)+' KB';}
+      txt+=dec.decode();
+    }else txt=await res.text();
+    const D=JSON.parse(txt);
+    SUBJ=D.subjects.map(s=>s[0]);D.subjects.forEach(s=>SHORT[s[0]]=s[1]);
+    const tmap={};
+    Q=D.qs;Q.forEach((q,i)=>{q.si=SUBJ.indexOf(q.s);IDX[q.id]=i;if(q.t){const k=q.si+'|'+q.t;if(!(k in tmap)){tmap[k]=TOP.length;TOP.push([q.si,q.t])}q.ti=tmap[k]}else q.ti=-1});
+    DOCS=D.docs||[];
+    const dc={};Q.forEach(q=>q.d.forEach(d=>dc[d]=(dc[d]||0)+1));
+    $('doc').innerHTML='<option value="all">All documents, mixed ('+Q.length.toLocaleString('en-IN')+')</option>'+DOCS.map(d=>'<option value="'+esc(d[0])+'">'+esc(d[1])+' ('+(dc[d[0]]||0)+')</option>').join('');
+    try{const f=JSON.parse(localStorage.getItem(LS+'-f3')||'null');if(f){if([...$('doc').options].some(o=>o.value===f.d))$('doc').value=f.d}fillScope();if(f){if([...$('scope').options].some(o=>o.value===f.s))$('scope').value=f.s;if([...$('mode').options].some(o=>o.value===f.m))$('mode').value=f.m}}catch(e){fillScope()}
+    $('sub').textContent=Q.length.toLocaleString('en-IN')+' marked MCQs from '+SUBJ.length+' CMA Final papers, mixed and asked at random. Explanations appear after you answer, where the booklet has one.';
+    ready=true;show(draw());connect();
+  }catch(e){$('stem').innerHTML='<span class="empty">Could not load the questions. Reload the page to try again.</span>'}
+}
+// events
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.k)});
+$('next').addEventListener('click',()=>{if(ready)show(draw())});
+$('skip').addEventListener('click',()=>{if(ready)show(draw())});
+const onFilter=()=>{try{localStorage.setItem(LS+'-f3',JSON.stringify({d:$('doc').value,s:$('scope').value,m:$('mode').value}))}catch(e){}show(draw())};
+$('doc').addEventListener('change',()=>{fillScope();onFilter()});
+$('scope').addEventListener('change',onFilter);$('mode').addEventListener('change',onFilter);
+$('sheet').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const si=+d.dataset.s;if(d.open&&!openSubj.has(si)){openSubj.add(si);renderSide()}else if(!d.open)openSubj.delete(si)},true);
+const jump=i=>{show(i);$('card').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)jump(+b.dataset.i)});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)});
+$('reset').addEventListener('click',()=>{$('reset').hidden=true;$('confirm').classList.add('on')});
+$('no').addEventListener('click',()=>{$('reset').hidden=false;$('confirm').classList.remove('on')});
+$('yes').addEventListener('click',()=>{S={p:{},h:[],streak:0};recent.length=0;save();$('reset').hidden=false;$('confirm').classList.remove('on');show(draw())});
+document.addEventListener('keydown',e=>{
+  if(!ready||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k.length===1&&!answered&&'abcde'.includes(k))answer(L.indexOf(k));
+  else if(k.length===1&&!answered&&'12345'.includes(k))answer(+k-1);
+  else if(k==='enter'&&answered&&e.target.tagName!=='BUTTON'){e.preventDefault();show(draw())}
+  else if(k==='s'&&!answered&&e.target.tagName!=='SUMMARY')show(draw());
+});
+load();
+// install tip and offline support
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let dismissed=false;try{dismissed=localStorage.getItem('mcq-tip')==='x'}catch(e){}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+if(!standalone&&!dismissed&&ios){$('tipText').textContent='Install on iPhone: in Safari, tap the Share button, then “Add to Home Screen”. It then works offline like an app.';$('tip').hidden=false}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(standalone||dismissed)return;$('tipText').textContent='Install this as an app on your phone. It works offline.';$('installBtn').hidden=false;$('tip').hidden=false});
+$('installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('tip').hidden=true});
+$('tipX').addEventListener('click',()=>{$('tip').hidden=true;try{localStorage.setItem('mcq-tip','x')}catch(e){}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

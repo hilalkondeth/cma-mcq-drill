@@ -1,7 +1,7 @@
 // Offline cache for the MCQ Drill app.
 // Everything is served from the cache first, then refreshed in the background,
 // so a new questions.json or page reaches phones on the next launch after an update.
-const CACHE = 'mcq-drill-v1';
+const CACHE = 'mcq-drill-v2';
 const SHELL = ['./', 'index.html', 'questions.json', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 

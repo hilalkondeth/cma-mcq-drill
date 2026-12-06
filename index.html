@@ -40,7 +40,7 @@ main.wrap{padding-bottom:max(40px,env(safe-area-inset-bottom,0px))}
 .tip{background:var(--hl);color:var(--hlink);font-size:14px}
 .tip .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px}
 .tip button{all:unset;cursor:pointer;font-weight:600;min-width:44px;min-height:44px;display:grid;place-items:center}
-.tip .btn{all:revert;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--hlink);color:var(--hl);font:inherit;font-weight:600;cursor:pointer}
+.tip .ib{min-height:40px;padding:0 16px;border-radius:10px;background:var(--hlink);color:var(--hl)}
 @media(hover:none){.keys{display:none}}
 h1{font:600 clamp(32px,5vw,48px)/1.05 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0}
 header p{margin:6px 0 0;color:#d6e0f7;font-size:15px;max-width:52ch}
@@ -112,6 +112,28 @@ select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}
 .confirm.on{display:flex}
+.seg{display:inline-flex;border:1px solid var(--blue);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.seg button{all:unset;cursor:pointer;min-height:44px;padding:0 18px;display:grid;place-items:center;font-weight:600;color:var(--blue)}
+.seg button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0e1422)}
+.seg button:focus-visible{outline:3px solid var(--hl);outline-offset:-3px}
+.bctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.bctl input[type=search]{flex:1 1 220px;min-height:44px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 12px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.bq{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.bq .meta{margin-bottom:8px}
+.bstem{margin:0 0 10px;font-weight:500;white-space:pre-line;overflow-wrap:anywhere}
+.bopts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bopts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:6px 10px;border-radius:8px;background:var(--panel);font-size:15px;overflow-wrap:anywhere}
+.bopts li b{color:var(--blue)}
+.bopts li.ans{background:var(--hl);color:var(--hlink)}
+.bopts li.ans b{color:var(--hlink)}
+.bq details{margin-top:10px;font-size:14px}
+.bq details summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:36px;display:flex;align-items:center}
+.bq details div{white-space:pre-line;overflow-wrap:anywhere;padding:4px 0 0}
+.bfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.st{font-size:13px;color:var(--mut)}
+.st.c{color:var(--blue)}.st.w{color:var(--bad)}
 @media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header .wrap{padding-block:20px 18px}.fg b{font-size:26px}.ctl{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.opt::before{transition:none}}
@@ -126,9 +148,20 @@ select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius
     <div class="fg"><b id="fStreak">0</b><span>Current streak</span></div>
   </div>
 </div></header>
-<div class="tip" id="tip" hidden><div class="wrap"><span id="tipText"></span><span style="display:flex;gap:6px;align-items:center"><button class="btn" id="installBtn" type="button" hidden>Install</button><button type="button" id="tipX" aria-label="Dismiss">✕</button></span></div></div>
+<div class="tip" id="tip" hidden><div class="wrap"><span id="tipText"></span><span style="display:flex;gap:6px;align-items:center"><button class="ib" id="installBtn" type="button" hidden>Install</button><button type="button" id="tipX" aria-label="Dismiss">✕</button></span></div></div>
 <main class="wrap">
   <section>
+    <div class="seg"><button type="button" id="vPrac" aria-pressed="true">Practice</button><button type="button" id="vAll" aria-pressed="false">All questions</button></div>
+    <div id="browse" hidden>
+      <div class="bctl">
+        <input type="search" id="find" placeholder="Search questions, options, explanations" aria-label="Search questions">
+        <label class="chk"><input type="checkbox" id="showAns" checked> Show answers</label>
+      </div>
+      <p class="small" id="bInfo" style="margin:0 0 12px"></p>
+      <div id="blist"></div>
+      <button class="btn ghost" id="more" type="button" hidden>Show 25 more</button>
+    </div>
+    <div id="practice">
     <div class="card" id="card" aria-live="polite">
       <div class="meta" id="meta"></div>
       <div id="caseBox"></div>
@@ -145,6 +178,7 @@ select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius
       <div class="note" id="note"></div>
     </div>
     <p class="keys">Keys: A–E or 1–5 to answer, Enter for next, S to skip.</p>
+    </div>
   </section>
   <aside>
     <div>
@@ -280,6 +314,40 @@ function renderSide(){
     return '<details data-s="'+si+'"'+(openSubj.has(si)?' open':'')+'><summary>'+esc(s)+'<span>'+(t.c+t.w)+' of '+t.n+'</span></summary>'+(openSubj.has(si)?'<div class="cells">'+Q.map((q,i)=>{if(q.si!==si)return'';const r=S.p[q.id];return '<button class="cell'+(r?(r[2]?' c':' w'):'')+(i===cur?' cur':'')+'" type="button" data-i="'+i+'" aria-label="'+esc(SHORT[q.s])+' '+esc(q.ref||'')+'" title="'+esc((q.t?q.t+', ':'')+(q.ref||''))+'"></button>'}).join('')+'</div>':'')+'</details>'}).join('');
   $('hist').innerHTML=S.h.length?S.h.slice(0,10).map(h=>{const i=IDX[h[0]];if(i==null)return'';return '<li><span class="dot" style="background:var('+(h[2]?'--blue':'--bad')+')"></span><em>'+esc(SHORT[Q[i].s])+'</em><button type="button" data-i="'+i+'">'+esc(Q[i].q)+'</button></li>'}).join(''):'<li class="small">Nothing yet. Answer the question on the left to start.</li>';
 }
+// browse view: every question in the current Document / Subject / Questions selection
+let view='prac',shown=25,findT=null;
+const low=q=>q._s||(q._s=(q.q+' '+q.o.join(' ')+' '+(q.e||'')+' '+(q.c||'')+' '+(q.src||'')).toLowerCase());
+function browseList(){
+  const terms=$('find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const a=[];for(let i=0;i<Q.length;i++){if(!fits(i))continue;if(terms.length){const s=low(Q[i]);if(!terms.every(t=>s.includes(t)))continue}a.push(i)}
+  return a;
+}
+function renderBrowse(){
+  if(!ready||view!=='all')return;
+  const list=browseList(),ans=$('showAns').checked;
+  $('bInfo').textContent=list.length.toLocaleString('en-IN')+' question'+(list.length===1?'':'s')+' in this selection'+($('find').value.trim()?' matching your search':'')+'. The filters on the right apply here too.';
+  $('blist').innerHTML=list.length?list.slice(0,shown).map(i=>{const q=Q[i],r=S.p[q.id];
+    const st=r?(r[2]?'<span class="st c">Right last time</span>':'<span class="st w">Wrong last time</span>'):'<span class="st">Not answered</span>';
+    return '<article class="bq"><div class="meta"><span class="chip">'+esc(SHORT[q.s])+'</span>'+(q.t?'<span>'+esc(q.t)+'</span>':'')+(q.src?'<span>'+esc(q.src)+'</span>':'')+'</div>'+
+      (q.c?'<details><summary>Case study</summary><div>'+esc(q.c)+'</div></details>':'')+
+      '<p class="bstem">'+esc(q.q)+'</p><ol class="bopts">'+q.o.map((o,k)=>'<li'+(ans&&k===q.a?' class="ans"':'')+'><b>'+L[k].toUpperCase()+'</b><span>'+esc(o)+'</span></li>').join('')+'</ol>'+
+      (ans&&q.e?'<details><summary>Explanation</summary><div>'+esc(q.e)+'</div></details>':'')+
+      (ans&&q.n?'<p class="note">'+esc(q.n)+'</p>':'')+
+      '<div class="bfoot">'+st+'<button class="btn ghost" type="button" data-i="'+i+'">Practise this one</button></div></article>'}).join(''):'<p class="empty">No questions match. Try another search or filter.</p>';
+  $('more').hidden=list.length<=shown;
+  $('more').textContent='Show '+Math.min(25,list.length-shown)+' more ('+(list.length-shown).toLocaleString('en-IN')+' left)';
+}
+function setView(v){
+  view=v;$('vPrac').setAttribute('aria-pressed',v==='prac');$('vAll').setAttribute('aria-pressed',v==='all');
+  $('practice').hidden=v!=='prac';$('browse').hidden=v!=='all';
+  if(v==='all'){shown=25;renderBrowse()}
+}
+$('vPrac').addEventListener('click',()=>setView('prac'));
+$('vAll').addEventListener('click',()=>setView('all'));
+$('find').addEventListener('input',()=>{clearTimeout(findT);findT=setTimeout(()=>{shown=25;renderBrowse()},200)});
+$('showAns').addEventListener('change',renderBrowse);
+$('more').addEventListener('click',()=>{shown+=25;renderBrowse()});
+$('blist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){setView('prac');show(+b.dataset.i);$('card').scrollIntoView({block:'start',behavior:'smooth'})}});
 // persistence
 function save(){
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
@@ -338,18 +406,18 @@ async function load(){
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.k)});
 $('next').addEventListener('click',()=>{if(ready)show(draw())});
 $('skip').addEventListener('click',()=>{if(ready)show(draw())});
-const onFilter=()=>{try{localStorage.setItem(LS+'-f3',JSON.stringify({d:$('doc').value,s:$('scope').value,m:$('mode').value}))}catch(e){}show(draw())};
+const onFilter=()=>{try{localStorage.setItem(LS+'-f3',JSON.stringify({d:$('doc').value,s:$('scope').value,m:$('mode').value}))}catch(e){}show(draw());shown=25;renderBrowse()};
 $('doc').addEventListener('change',()=>{fillScope();onFilter()});
 $('scope').addEventListener('change',onFilter);$('mode').addEventListener('change',onFilter);
 $('sheet').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const si=+d.dataset.s;if(d.open&&!openSubj.has(si)){openSubj.add(si);renderSide()}else if(!d.open)openSubj.delete(si)},true);
-const jump=i=>{show(i);$('card').scrollIntoView({block:'nearest',behavior:'smooth'})};
+const jump=i=>{setView('prac');show(i);$('card').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)jump(+b.dataset.i)});
 $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.i)});
 $('reset').addEventListener('click',()=>{$('reset').hidden=true;$('confirm').classList.add('on')});
 $('no').addEventListener('click',()=>{$('reset').hidden=false;$('confirm').classList.remove('on')});
 $('yes').addEventListener('click',()=>{S={p:{},h:[],streak:0};recent.length=0;save();$('reset').hidden=false;$('confirm').classList.remove('on');show(draw())});
 document.addEventListener('keydown',e=>{
-  if(!ready||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!ready||view!=='prac'||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(k.length===1&&!answered&&'abcde'.includes(k))answer(L.indexOf(k));
   else if(k.length===1&&!answered&&'12345'.includes(k))answer(+k-1);
